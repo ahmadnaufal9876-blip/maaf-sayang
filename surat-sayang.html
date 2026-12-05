@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Untuk Sayangku</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font: "Poppins", system-ui, sans-serif;
+  --script: "Dancing Script", cursive;
+  --glass: rgba(255,255,255,.18);
+  --btn1: #ff3b30;
+  --btn2: #c4161c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:var(--font);color:#fff;
+  background:linear-gradient(180deg,#f0a0a0 0%,#ff4040 28%,#ee1c25 55%,#a80f14 100%);
+  display:flex;justify-content:center;
+}
+#app{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden}
+
+/* ===== hati melayang ===== */
+#hearts{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.heart{position:absolute;bottom:-40px;filter:blur(.6px);opacity:0;animation:floatUp linear forwards}
+@keyframes floatUp{
+  0%{transform:translateY(0) translateX(0) scale(.7);opacity:0}
+  15%{opacity:.85}
+  100%{transform:translateY(-110vh) translateX(var(--dx)) scale(1.1);opacity:0}
+}
+
+/* ===== layar ===== */
+.screen{
+  position:absolute;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;
+  opacity:0;visibility:hidden;transform:translateY(14px);
+  transition:opacity .5s, transform .5s, visibility .5s;
+}
+.screen.active{opacity:1;visibility:visible;transform:none}
+
+/* kartu intro */
+.card{
+  width:100%;padding:28px 22px 24px;border-radius:28px;
+  background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 10px 40px rgba(120,0,0,.25);
+}
+.mascot{font-size:84px;line-height:1;display:block;margin-bottom:10px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:bob 3s ease-in-out infinite}
+.mascot img{width:110px;height:110px;object-fit:contain}
+@keyframes bob{50%{transform:translateY(-8px)}}
+h1{font-family:var(--script);font-weight:600;font-size:46px;color:#1a0a0a;text-shadow:0 0 12px rgba(255,255,255,.6);margin:6px 0 10px}
+.card p,.msg{font-size:14px;line-height:1.7;font-weight:400}
+
+/* tombol */
+.btn{
+  width:100%;margin-top:20px;padding:15px;border:0;border-radius:18px;
+  font:600 15px var(--font);color:#fff;cursor:pointer;
+  background:linear-gradient(90deg,var(--btn1),var(--btn2));
+  box-shadow:0 6px 18px rgba(120,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .15s, filter .15s;
+}
+.btn:active{transform:scale(.97);filter:brightness(.92)}
+
+/* progress */
+.top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 56px);left:24px;right:24px;z-index:3;opacity:0;transition:opacity .4s}
+.top.show{opacity:1}
+.top .row{display:flex;justify-content:space-between;font-weight:600;font-size:15px;color:#1a0a0a;margin-bottom:8px}
+.bar{height:11px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff5a5a,#c4161c);transition:width .9s cubic-bezier(.3,.8,.3,1)}
+
+/* amplop */
+.envelope{width:190px;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+.envelope .paper{transform-origin:center bottom;animation:peek 2.6s ease-in-out infinite}
+@keyframes peek{50%{transform:translateY(-8px)}}
+
+.stage{width:100%;display:flex;flex-direction:column;align-items:center;gap:22px}
+.msg{min-height:90px;max-width:320px}
+.pic{font-size:78px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,255,255,.5))}
+.pic img{width:130px;height:130px;object-fit:contain}
+
+/* surat panjang */
+#letter{
+  position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 112px);bottom:110px;z-index:2;
+  overflow-y:auto;padding:0 28px 40px;text-align:left;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 100%);
+          mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 100%);
+  scrollbar-width:none;
+}
+#letter::-webkit-scrollbar{display:none}
+#letter p{font-size:13.5px;line-height:1.85;margin-bottom:22px;opacity:.95}
+.dock{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:3}
+.dock .btn{margin:0}
+
+.hide{display:none!important}
+.actions{width:100%;display:flex;flex-direction:column;gap:14px}
+.actions .btn{margin:0}
+
+@media (prefers-reduced-motion:reduce){
+  .mascot,.envelope,.envelope .paper{animation:none}
+  .heart{animation-duration:12s!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hearts"></div>
+
+  <!-- progres "Hati Kamu" -->
+  <div class="top" id="top">
+    <div class="row"><span>Hati Kamu</span><span id="pct">0%</span></div>
+    <div class="bar"><i id="fill"></i></div>
+  </div>
+
+  <!-- 1. Intro -->
+  <section class="screen active" id="s-intro">
+    <div class="card">
+      <span class="mascot" id="introPic"></span>
+      <h1 id="title"></h1>
+      <p id="introText"></p>
+      <button class="btn" id="openBtn"></button>
+    </div>
+  </section>
+
+  <!-- 2. Amplop + langkah singkat -->
+  <section class="screen" id="s-steps">
+    <div class="stage">
+      <div id="stageVisual"></div>
+      <p class="msg" id="stageMsg"></p>
+      <button class="btn" id="nextBtn" style="margin-top:0"></button>
+    </div>
+  </section>
+
+  <!-- 3. Surat panjang -->
+  <section class="screen" id="s-letter" style="padding:0">
+    <div id="letter"></div>
+    <div class="dock"><button class="btn" id="promiseBtn"></button></div>
+  </section>
+
+  <!-- 4. Penutup -->
+  <section class="screen" id="s-end">
+    <div class="stage">
+      <div class="pic" id="endPic"></div>
+      <p class="msg" id="endMsg" style="min-height:0"></p>
+      <div class="actions">
+        <button class="btn" id="hugBtn"></button>
+        <button class="btn" id="replayBtn"></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =====================================================
+   EDIT DI SINI: semua teks & gambar ada di CONFIG
+   Untuk gambar sendiri, isi mascot / endImg dengan
+   URL atau nama file, mis. "spidey.png"
+   ===================================================== */
+const CONFIG = {
+  title: "Hi Sayangg",
+  introText: "Aku tau akhir-akhir ini aku banyak bikin hati kecil kamu sedih. Aku cuma minta waktu sebentar buat baca ini.",
+  openLabel: "Buka Surat 💌",
+
+  mascot: "",          // gambar intro (kosong = emoji)
+  mascotEmoji: "🕷️",
+  endImg: "",          // gambar penutup
+  endEmoji: "🌹",
+
+  // langkah singkat setelah amplop (progress 25%)
+  steps: [
+    { pct: 25, text: "Aku sadar mungkin aku terlalu sering bikin kamu kecewa. Aku ga akan membela diri. Aku cuma mau ngaku kalau aku memang salah.", label: "Next 🤍" }
+  ],
+
+  // surat panjang (progress 75%)
+  letterPct: 75,
+  letter: [
+    "halo dede sayang",
+    "sayang masih marah yaa?",
+    "sayang pasti tau ini isinya aku mau nulis apa heheh aku mau minta maaf belakangan ini sering bikin masalah jadi dede kesel sama aku tapi malah aku yang bikin masalah tambah runyam terus ujung ujungnya kamu yang ngalah lagi.",
+    "maaf yaa maunya di ngertiin terus padahal kamu udaa cape seharian sibuk magang tapi malem masih sempetin waktu buat aku ternyata aku malah bikin kamu kesel terus terusan.",
+    "aku dari awal pacaran sering banget ya bikin masalah terus minta maaf gini tapi ngulangin lagi:(( tapi aku beneran usaha buat lebih baik sayangku , jangan cape sama aku yaa maaf maksa wkwk.",
+    "sebenrnya mau ditulis juga isinya kurleb kayak biasanya yaa pokonya timakasi sayang yaa udaa selalu sama aku nemani aku walaupun aku banyak kurangnya , aku bersyukur banget jadi cowonya kamu xixi maaf alay. itu aja deh yaa maaf dan timakasi sayangku",
+    "love u more babe!"
+  ],
+  promiseLabel: "Aku Janji Berubah 🤍",
+
+  // penutup (progress 100%)
+  endMsg: "Terima kasih sudah membaca semuanya. Semoga setelah ini kita bisa sama-sama memperbaiki semuanya.❤️",
+  hugLabel: "Peluk Virtual 🫂",
+  hugText: "Pelukan terkirim 🤗💞",
+  replayLabel: "Replay 💗"
+};
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const screens = ["s-intro","s-steps","s-letter","s-end"];
+let scrollRAF = null;
+
+function show(id){
+  screens.forEach(s => $(s).classList.toggle("active", s === id));
+}
+function setPct(n){
+  $("pct").textContent = n + "%";
+  $("fill").style.width = n + "%";
+}
+function pic(el, img, emoji){
+  el.innerHTML = img ? `<img src="${img}" alt="">` : emoji;
+}
+
+/* amplop SVG (digambar sendiri, tanpa gambar eksternal) */
+const ENVELOPE = `
+<svg class="envelope" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g class="paper">
+    <rect x="42" y="14" width="116" height="84" rx="6" fill="#fff6f0"/>
+    <text x="100" y="52" text-anchor="middle" font-family="Dancing Script, cursive" font-size="15" fill="#6b3a3a">Untuk Sayangku</text>
+    <text x="100" y="72" text-anchor="middle" font-size="12">❤️</text>
+  </g>
+  <rect x="14" y="52" width="172" height="96" rx="10" fill="#3b4268"/>
+  <path d="M14 62 L100 114 L186 62" fill="none" stroke="#2b3152" stroke-width="3"/>
+  <path d="M14 148 L84 96 M186 148 L116 96" stroke="#2b3152" stroke-width="3" fill="none"/>
+  <rect x="14" y="98" width="172" height="14" fill="#c4284a"/>
+  <rect x="92" y="52" width="16" height="96" fill="#c4284a"/>
+  <circle cx="100" cy="105" r="13" fill="#e23b5c"/>
+  <text x="100" y="111" text-anchor="middle" font-size="16">❤️</text>
+  <text x="36" y="136" font-size="12">🌸</text><text x="150" y="138" font-size="12">🌸</text>
+</svg>`;
+
+/* ---------- hati melayang ---------- */
+const HEARTS = ["💗","💖","💕","❤️","💓"];
+function spawnHeart(){
+  const h = document.createElement("span");
+  h.className = "heart";
+  h.textContent = HEARTS[Math.floor(Math.random()*HEARTS.length)];
+  h.style.left = Math.random()*100 + "%";
+  h.style.fontSize = (14 + Math.random()*22) + "px";
+  h.style.setProperty("--dx", (Math.random()*80 - 40) + "px");
+  h.style.animationDuration = (6 + Math.random()*6) + "s";
+  $("hearts").appendChild(h);
+  setTimeout(() => h.remove(), 12500);
+}
+setInterval(spawnHeart, 450);
+for(let i=0;i<6;i++) setTimeout(spawnHeart, i*150);
+
+/* ---------- alur ---------- */
+function init(){
+  $("title").textContent = CONFIG.title;
+  $("introText").textContent = CONFIG.introText;
+  $("openBtn").textContent = CONFIG.openLabel;
+  pic($("introPic"), CONFIG.mascot, CONFIG.mascotEmoji);
+  $("promiseBtn").textContent = CONFIG.promiseLabel;
+  $("endMsg").textContent = CONFIG.endMsg;
+  $("hugBtn").textContent = CONFIG.hugLabel;
+  $("replayBtn").textContent = CONFIG.replayLabel;
+  pic($("endPic"), CONFIG.endImg, CONFIG.endEmoji);
+  $("letter").innerHTML = CONFIG.letter.map(t => `<p>${t}</p>`).join("");
+}
+
+let stepIndex = 0;
+
+function start(){
+  $("top").classList.add("show");
+  setPct(0);
+  stepIndex = 0;
+  // amplop dulu
+  $("stageVisual").innerHTML = ENVELOPE;
+  $("stageMsg").textContent = "";
+  $("nextBtn").classList.add("hide");
+  show("s-steps");
+  setTimeout(() => nextStep(), 2200);
+}
+
+function nextStep(){
+  const st = CONFIG.steps[stepIndex];
+  if(!st){ openLetter(); return; }
+  setPct(st.pct);
+  pic($("stageVisual"), CONFIG.mascot, CONFIG.mascotEmoji);
+  $("stageVisual").className = "pic";
+  $("stageMsg").textContent = st.text;
+  $("nextBtn").textContent = st.label;
+  $("nextBtn").classList.remove("hide");
+  stepIndex++;
+}
+
+function openLetter(){
+  setPct(CONFIG.letterPct);
+  show("s-letter");
+  const box = $("letter");
+  box.scrollTop = 0;
+  // auto-scroll pelan, berhenti kalau pengguna menyentuh
+  let paused = false, pos = 0;
+  ["touchstart","wheel","mousedown"].forEach(e =>
+    box.addEventListener(e, () => { paused = true; }, { once:true, passive:true }));
+  cancelAnimationFrame(scrollRAF);
+  setTimeout(() => {
+    const tick = () => {
+      if(paused) return;
+      pos += 0.35;
+      box.scrollTop = pos;
+      if(box.scrollTop + box.clientHeight < box.scrollHeight - 1) scrollRAF = requestAnimationFrame(tick);
+    };
+    tick();
+  }, 1200);
+}
+
+function finish(){
+  cancelAnimationFrame(scrollRAF);
+  setPct(100);
+  show("s-end");
+}
+
+function burst(){
+  for(let i=0;i<24;i++) setTimeout(spawnHeart, i*40);
+  $("hugBtn").textContent = CONFIG.hugText;
+  setTimeout(() => $("hugBtn").textContent = CONFIG.hugLabel, 2500);
+}
+
+function replay(){
+  $("top").classList.remove("show");
+  setPct(0);
+  show("s-intro");
+}
+
+$("openBtn").onclick = start;
+$("nextBtn").onclick = nextStep;
+$("promiseBtn").onclick = finish;
+$("hugBtn").onclick = burst;
+$("replayBtn").onclick = replay;
+
+init();
+</script>
+</body>
+</html>
